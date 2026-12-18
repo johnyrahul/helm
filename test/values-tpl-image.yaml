@@ -1,0 +1,7 @@
+# A parent chart pointing the image at its own registry, rendered through pgdog.image.
+global:
+  image:
+    registry: harbor.corp.example.com/llmw
+image:
+  repository: '{{ .Values.global.image.registry }}/pgdog'
+  tag: v0.1.60
