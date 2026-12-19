@@ -196,3 +196,19 @@ Usage: {{ include "pgdog.tplvalues.render" (dict "value" .Values.nodeSelector "c
 {{- tpl (.value | toYaml) .context -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+The pgdog image, with repository and name rendered through tpl so a parent chart
+can point them at its own registry, e.g. '{{ .Values.global.image.registry }}/pgdog'.
+A value with no template markers renders unchanged.
+Usage: {{ include "pgdog.image" . }}
+*/}}
+{{- define "pgdog.image" -}}
+{{- if .Values.image.name -}}
+{{- include "pgdog.tplvalues.render" (dict "value" .Values.image.name "context" $) -}}
+{{- else if .Values.image.digest -}}
+{{- include "pgdog.tplvalues.render" (dict "value" .Values.image.repository "context" $) }}@{{ .Values.image.digest -}}
+{{- else -}}
+{{- include "pgdog.tplvalues.render" (dict "value" .Values.image.repository "context" $) }}:{{ .Values.image.tag | default .Chart.AppVersion -}}
+{{- end -}}
+{{- end -}}

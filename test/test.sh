@@ -284,4 +284,18 @@ else
 fi
 
 echo ""
+echo "==> Validating templated image repository..."
+tpl_image=$(helm template test-release "$CHART_DIR" -f "$TEST_DIR/values-tpl-image.yaml" \
+  | yq -r 'select(.kind == "Deployment" and .metadata.name == "test-release-pgdog") | .spec.template.spec.containers[0].image')
+plain_image=$(helm template test-release "$CHART_DIR" -f "$TEST_DIR/values-default.yaml" \
+  | yq -r 'select(.kind == "Deployment" and .metadata.name == "test-release-pgdog") | .spec.template.spec.containers[0].image')
+if [ "$tpl_image" = "harbor.corp.example.com/llmw/pgdog:v0.1.60" ] \
+  && [[ "$plain_image" != *"{{"* ]] && [ -n "$plain_image" ]; then
+  echo "  Templated image repository renders from the parent's registry"
+else
+  echo "  FAIL: unexpected image (templated=$tpl_image default=$plain_image)"
+  exit 1
+fi
+
+echo ""
 echo "==> All tests passed!"
